@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>crem</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --white: #ffffff;
+    --white-dim: rgba(255,255,255,0.6);
+    --white-faint: rgba(255,255,255,0.08);
+    --white-border: rgba(255,255,255,0.12);
+    --card-bg: rgba(10,10,10,0.35);
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #bg-video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.8;
+  }
+
+  .bg-fallback {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, #1a0a0a, #000 60%);
+    z-index: 0;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.55));
+    z-index: 1;
+  }
+
+  .card {
+    position: relative;
+    z-index: 10;
+    background: var(--card-bg);
+    border: 1px solid var(--white-border);
+    border-radius: 20px;
+    padding: 36px 30px 28px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--white-border);
+    display: block;
+    background: #111;
+  }
+
+  .avatar-blur-square {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.07);
+    filter: blur(14px);
+    z-index: -1;
+  }
+
+  .username {
+    color: var(--white);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 5px;
+  }
+
+  .bio {
+    color: var(--white-dim);
+    font-size: 12.5px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  .views {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--white-dim);
+    margin-bottom: 22px;
+    background: var(--white-faint);
+    border: 1px solid var(--white-border);
+    border-radius: 999px;
+    padding: 5px 13px;
+  }
+
+  .views-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .links {
+    display: flex;
+    gap: 10px;
+  }
+
+  .link-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    border: 1px solid var(--white-border);
+    background: var(--white-faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: rgba(255,255,255,0.65);
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .link-box:hover {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    transform: translateY(-3px);
+  }
+
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15,15,15,0.95);
+    border: 1px solid var(--white-border);
+    color: #fff;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 20;
+  }
+
+  .tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(15,15,15,0.95);
+  }
+
+  .link-box:hover .tip { opacity: 1; }
+
+  .btc-copied {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15,15,15,0.95);
+    border: 1px solid rgba(74,222,128,0.35);
+    color: #4ade80;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 21;
+  }
+
+  .btc-copied.show { opacity: 1; }
+
+  audio { display: none; }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND VIDEO — replace src with your video URL (upload free at catbox.moe) -->
+<video id="bg-video" autoplay muted loop playsinline>
+  <source src="https://files.catbox.moe/fywso5.mp4" type="video/mp4">
+</video>
+
+<!-- BACKGROUND MUSIC — replace src with your audio URL, plays on first click -->
+<audio id="bg-audio" loop>
+  <source src="https://files.catbox.moe/q0vxtc.mp3" type="audio/mpeg">
+</audio>
+
+<div class="bg-fallback"></div>
+<div class="overlay"></div>
+
+<div class="card">
+
+  <!-- AVATAR — replace src with your image URL -->
+  <div class="avatar-wrap">
+    <div class="avatar-blur-square"></div>
+    <img class="avatar" src="https://files.catbox.moe/9f5ikz.jpg" alt="crem"
+         onerror="this.style.background='#1a1a1a'">
+  </div>
+
+  <div class="username">crem</div>
+  <div class="bio">your bio here</div>
+
+  <div class="views">
+    <span class="views-dot"></span>
+    <span id="view-count">0</span>&nbsp;views
+  </div>
+
+  <div class="links">
+
+    <!-- Discord -->
+    <a class="link-box" href="https://discord.com/users/creminaal" target="_blank">
+      <span class="tip">discord</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.21.369-.444.85-.608 1.23a18.566 18.566 0 0 0-5.487 0 12.36 12.36 0 0 0-.617-1.23A.077.077 0 0 0 8.562 3c-1.714.29-3.354.8-4.885 1.491a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.08.08 0 0 0 .031.055 20.03 20.03 0 0 0 5.993 2.98.078.078 0 0 0 .084-.026c.462-.62.874-1.275 1.226-1.963.021-.04.001-.088-.041-.104a13.201 13.201 0 0 1-1.872-.878.075.075 0 0 1-.008-.125c.126-.093.252-.19.372-.287a.075.075 0 0 1 .078-.01c3.927 1.764 8.18 1.764 12.061 0a.075.075 0 0 1 .079.009c.12.098.245.195.372.288a.075.075 0 0 1-.006.125c-.598.344-1.22.635-1.873.877a.075.075 0 0 0-.041.105c.36.687.772 1.341 1.225 1.962a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-2.981.076.076 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/>
+      </svg>
+    </a>
+
+    <!-- Instagram -->
+    <a class="link-box" href="https://www.instagram.com/creminality/" target="_blank">
+      <span class="tip">instagram</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+      </svg>
+    </a>
+
+    <!-- Bitcoin — click copies address -->
+    <div class="link-box" onclick="copyBTC()">
+      <span class="tip" id="btc-tip">copy bitcoin</span>
+      <span class="btc-copied" id="btc-copied">copied!</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.546z"/>
+        <path d="M17.15 10.06c.26-1.738-.944-2.44-2.55-2.905l.52-2.084-1.27-.317-.507 2.03c-.334-.083-.677-.162-1.018-.24l.51-2.043-1.27-.316-.52 2.083c-.277-.063-.549-.125-.812-.19l.001-.007-1.752-.437-.338 1.356s.944.217.924.23c.515.128.608.47.593.74l-.595 2.387c.035.009.081.022.131.042l-.133-.033-.834 3.343c-.063.157-.223.393-.583.303.013.018-.924-.23-.924-.23l-.632 1.452 1.653.412c.307.077.608.157.904.233l-.525 2.106 1.268.316.52-2.086c.347.094.683.181 1.012.263l-.518 2.074 1.27.317.525-2.103c2.165.41 3.793.244 4.479-1.715.553-1.577-.027-2.486-1.167-3.08.83-.191 1.454-.737 1.62-1.864zm-2.9 4.064c-.393 1.577-3.053.724-3.915.51l.698-2.8c.863.216 3.63.643 3.217 2.29zm.394-4.082c-.358 1.435-2.568.706-3.285.527l.633-2.538c.717.179 3.025.514 2.652 2.011z" fill="white"/>
+      </svg>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const BTC = 'bc1qg59rele9t9x6qzfjfhmnu80szwtqwjcvucntxf';
+
+  function copyBTC() {
+    navigator.clipboard.writeText(BTC).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = BTC;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+    const tip = document.getElementById('btc-tip');
+    const copied = document.getElementById('btc-copied');
+    tip.style.opacity = '0';
+    copied.classList.add('show');
+    setTimeout(() => {
+      copied.classList.remove('show');
+      tip.style.opacity = '';
+    }, 1600);
+  }
+
+  // views
+  const key = 'crem_views';
+  let views = parseInt(localStorage.getItem(key) || '0') + 1;
+  localStorage.setItem(key, views);
+  document.getElementById('view-count').textContent = views.toLocaleString();
+
+  // video fallback
+  document.getElementById('bg-video').addEventListener('error', function() {
+    this.style.display = 'none';
+  });
+
+  // music starts on first click anywhere
+  document.addEventListener('click', function startAudio() {
+    document.getElementById('bg-audio').play().catch(() => {});
+    document.removeEventListener('click', startAudio);
+  }, { once: true });
+</script>
+</body>
+</html>
